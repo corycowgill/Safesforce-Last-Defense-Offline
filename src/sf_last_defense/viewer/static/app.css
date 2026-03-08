@@ -1,0 +1,46 @@
+/* SF Last Defense - Custom Styles */
+
+body {
+    font-size: 0.9rem;
+}
+
+.dropdown-menu-scroll {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.table th a {
+    white-space: nowrap;
+}
+
+.card-header {
+    font-size: 0.9rem;
+}
+
+/* Record detail field layout */
+.col-sm-5.text-muted {
+    font-size: 0.8rem;
+    padding-top: 0.15rem;
+}
+
+/* Compact tables */
+.table-sm td, .table-sm th {
+    padding: 0.35rem 0.5rem;
+}
+
+/* Search result snippets */
+mark {
+    background-color: #fff3cd;
+    padding: 0 2px;
+    border-radius: 2px;
+}
+
+/* Status bar footer */
+footer {
+    font-size: 0.8rem;
+}
+
+/* Pagination compact */
+.pagination-sm .page-link {
+    padding: 0.2rem 0.5rem;
+}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ dashboard.name if dashboard else 'Not Found' }}{% endblock %}
+{% block content %}
+
+{% if not dashboard %}
+<div class="alert alert-warning">Dashboard not found.</div>
+{% else %}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">Home</a></li>
+        <li class="breadcrumb-item"><a href="/reports">Dashboards</a></li>
+        <li class="breadcrumb-item active">{{ dashboard.name }}</li>
+    </ol>
+</nav>
+
+<h3>{{ dashboard.name }}</h3>
+<p class="text-muted">{{ dashboard.folder_name }}</p>
+
+<div class="row">
+    {% for comp in components %}
+    <div class="col-md-6 mb-3">
+        <div class="card h-100">
+            <div class="card-header"><strong>{{ comp.header or 'Component' }}</strong></div>
+            {% if comp.rows %}
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            {% for col in comp.columns %}
+                            <th>{{ col.label }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in comp.rows %}
+                        <tr>
+                            {% for col in comp.columns %}
+                            <td>{{ row.get(col.field, '-') }}</td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="card-body text-muted text-center">No data available</div>
+            {% endif %}
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="alert alert-info">No component data available for this dashboard.</div>
+    </div>
+    {% endfor %}
+</div>
+
+{% endif %}
+{% endblock %}

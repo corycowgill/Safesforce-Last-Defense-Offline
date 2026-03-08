@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<h3>Search Results</h3>
+
+{% if query %}
+<p class="text-muted">{{ total }} results for "<strong>{{ query }}</strong>"</p>
+
+{% if not results %}
+<div class="alert alert-info">No results found. Try a different search term.</div>
+{% endif %}
+
+{% for obj_name, obj_results in grouped.items() %}
+<div class="card mb-3">
+    <div class="card-header d-flex justify-content-between">
+        <strong>
+            <a href="/objects/{{ obj_name }}">
+                {{ obj_results[0].object_label if obj_results else obj_name }}
+            </a>
+        </strong>
+        <span class="badge bg-secondary">{{ obj_results|length }} results</span>
+    </div>
+    <div class="list-group list-group-flush">
+        {% for r in obj_results %}
+        <a href="/objects/{{ r.object_name }}/record/{{ r.record_id }}"
+           class="list-group-item list-group-item-action">
+            <div class="d-flex justify-content-between">
+                <span><code class="small">{{ r.record_id }}</code></span>
+            </div>
+            <small class="text-muted">{{ r.snippet|safe }}</small>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endfor %}
+
+{% else %}
+<div class="alert alert-info">Enter a search term above to search across all Salesforce records.</div>
+{% endif %}
+{% endblock %}

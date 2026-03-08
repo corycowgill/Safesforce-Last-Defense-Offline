@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}{{ record_name if record else 'Not Found' }}{% endblock %}
+{% block content %}
+
+{% if not record %}
+<div class="alert alert-warning">{{ error or 'Record not found.' }}</div>
+{% else %}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">Home</a></li>
+        <li class="breadcrumb-item"><a href="/objects/{{ object_name }}">{{ object_label }}</a></li>
+        <li class="breadcrumb-item active">{{ record_name }}</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>{{ record_name }}</h3>
+    <span class="badge bg-primary">{{ object_label }}</span>
+</div>
+
+{# Layout-driven sections #}
+{% for section in sections %}
+<div class="card mb-3">
+    {% if section.heading %}
+    <div class="card-header"><strong>{{ section.heading }}</strong></div>
+    {% endif %}
+    <div class="card-body">
+        <div class="row">
+            {% for field in section.fields %}
+            <div class="col-md-{{ 12 // section.columns }} mb-2">
+                <div class="row">
+                    <div class="col-sm-5 text-muted small">{{ field.label }}</div>
+                    <div class="col-sm-7">
+                        {% if field.value is none or field.value == '' %}
+                            <span class="text-muted">-</span>
+                        {% elif field.type == 'reference' and field.reference_to %}
+                            <a href="/objects/{{ field.reference_to[0] }}/record/{{ field.value }}">
+                                {{ field.value }}
+                            </a>
+                        {% elif field.type == 'url' %}
+                            <a href="{{ field.value }}" target="_blank">{{ field.value }}</a>
+                        {% elif field.type == 'email' %}
+                            <a href="mailto:{{ field.value }}">{{ field.value }}</a>
+                        {% elif field.type == 'boolean' %}
+                            {% if field.value %}
+                                <span class="badge bg-success">Yes</span>
+                            {% else %}
+                                <span class="badge bg-secondary">No</span>
+                            {% endif %}
+                        {% elif field.type == 'currency' %}
+                            ${{ "%.2f"|format(field.value|float) }}
+                        {% elif field.type == 'percent' %}
+                            {{ field.value }}%
+                        {% elif field.type == 'textarea' %}
+                            <div class="text-break" style="white-space: pre-wrap;">{{ field.value }}</div>
+                        {% else %}
+                            {{ field.value }}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+{# Attached files #}
+{% if files %}
+<div class="card mb-3">
+    <div class="card-header"><strong>Attachments & Files</strong></div>
+    <div class="table-responsive">
+        <table class="table table-sm mb-0">
+            <thead>
+                <tr><th>Name</th><th>Type</th><th>Size</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for f in files %}
+                <tr>
+                    <td>{{ f.filename }}</td>
+                    <td>{{ f.content_type }}</td>
+                    <td>{{ f.size|file_size }}</td>
+                    <td>
+                        <a href="/files/{{ f.object_name }}/{{ f.record_id }}" class="btn btn-sm btn-outline-primary">View</a>
+                        <a href="/files/{{ f.object_name }}/{{ f.record_id }}/download" class="btn btn-sm btn-outline-secondary">Download</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+{# Related lists #}
+{% for rl in related_lists %}
+<div class="card mb-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <strong>{{ rl.label }}</strong>
+        <span class="badge bg-secondary">{{ rl.count }}</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover table-sm mb-0">
+            <thead>
+                <tr>
+                    {% for col in rl.columns %}
+                    {% if col != "Id" %}
+                    <th>{{ rl.column_labels.get(col, col) }}</th>
+                    {% endif %}
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for rec in rl.records %}
+                <tr>
+                    {% for col in rl.columns %}
+                    {% if col != "Id" %}
+                    <td>
+                        {% if loop.first %}
+                        <a href="/objects/{{ rl.object_name }}/record/{{ rec.Id }}">
+                            {{ rec[col] or '-' }}
+                        </a>
+                        {% else %}
+                        {{ rec[col] or '-' }}
+                        {% endif %}
+                    </td>
+                    {% endif %}
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endfor %}
+
+{% endif %}
+{% endblock %}

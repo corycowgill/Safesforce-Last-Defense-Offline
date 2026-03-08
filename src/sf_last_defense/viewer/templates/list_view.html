@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}{{ object_label }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">Home</a></li>
+        <li class="breadcrumb-item active">{{ object_label }}</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-md-2">
+        <div class="card">
+            <div class="card-header"><strong>List Views</strong></div>
+            <div class="list-group list-group-flush">
+                <a href="/objects/{{ object_name }}"
+                   class="list-group-item list-group-item-action {% if not active_view %}active{% endif %}">
+                    All Records
+                </a>
+                {% for lv in list_views %}
+                <a href="/objects/{{ object_name }}/list/{{ lv.id }}"
+                   class="list-group-item list-group-item-action
+                   {% if active_view and active_view.id == lv.id %}active{% endif %}">
+                    {{ lv.label }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    {{ object_label }}
+                    {% if active_view %} &mdash; {{ active_view.label }}{% endif %}
+                </h5>
+                <span class="badge bg-secondary">{{ "{:,}".format(total_records) }} records</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover table-sm mb-0">
+                    <thead>
+                        <tr>
+                            {% for col in columns %}
+                            {% if col != "Id" %}
+                            <th>
+                                {% set new_dir = "DESC" if sort == col and sort_dir == "ASC" else "ASC" %}
+                                <a href="?sort={{ col }}&dir={{ new_dir }}&page=1"
+                                   class="text-decoration-none text-dark">
+                                    {{ field_labels.get(col, col) }}
+                                    {% if sort == col %}
+                                        {% if sort_dir == "ASC" %}&#9650;{% else %}&#9660;{% endif %}
+                                    {% endif %}
+                                </a>
+                            </th>
+                            {% endif %}
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in records %}
+                        <tr>
+                            {% for col in columns %}
+                            {% if col != "Id" %}
+                            <td>
+                                {% if loop.first or col == "Name" or col == "Subject" or col == "Title" %}
+                                <a href="/objects/{{ object_name }}/record/{{ record.Id }}">
+                                    {{ record[col] or '-' }}
+                                </a>
+                                {% else %}
+                                {{ record[col] or '-' }}
+                                {% endif %}
+                            </td>
+                            {% endif %}
+                            {% endfor %}
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="{{ columns|length }}" class="text-center text-muted py-4">No records found</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if total_pages > 1 %}
+            <div class="card-footer">
+                <nav>
+                    <ul class="pagination pagination-sm mb-0 justify-content-center">
+                        <li class="page-item {% if page <= 1 %}disabled{% endif %}">
+                            <a class="page-link" href="?page={{ page - 1 }}&sort={{ sort }}&dir={{ sort_dir }}">Prev</a>
+                        </li>
+                        {% for p in range(1, total_pages + 1) %}
+                            {% if p <= 3 or p > total_pages - 3 or (p >= page - 2 and p <= page + 2) %}
+                            <li class="page-item {% if p == page %}active{% endif %}">
+                                <a class="page-link" href="?page={{ p }}&sort={{ sort }}&dir={{ sort_dir }}">{{ p }}</a>
+                            </li>
+                            {% elif p == 4 or p == total_pages - 3 %}
+                            <li class="page-item disabled"><span class="page-link">...</span></li>
+                            {% endif %}
+                        {% endfor %}
+                        <li class="page-item {% if page >= total_pages %}disabled{% endif %}">
+                            <a class="page-link" href="?page={{ page + 1 }}&sort={{ sort }}&dir={{ sort_dir }}">Next</a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

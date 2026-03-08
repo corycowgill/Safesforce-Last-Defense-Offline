@@ -1,0 +1,51 @@
+# Salesforce Last Defense Offline - Configuration
+# Copy this file to config.yaml and fill in your values.
+# NEVER commit config.yaml (it contains credentials).
+
+salesforce:
+  # Your Salesforce instance login URL
+  login_url: "https://login.salesforce.com"
+  # For sandboxes use: "https://test.salesforce.com"
+
+  # Connected App settings (for JWT auth)
+  consumer_key: "YOUR_CONNECTED_APP_CONSUMER_KEY"
+  username: "your.admin@company.com"
+  private_key_path: "./server.key"  # Path to your JWT signing private key
+
+  # API version
+  api_version: "62.0"
+
+backup:
+  # Directory to store backups (SQLite DB + downloaded files)
+  directory: "./backups"
+
+  # Objects to exclude from backup (optional)
+  # exclude_objects:
+  #   - "ApexLog"
+  #   - "LoginHistory"
+
+  # Maximum concurrent file downloads
+  max_file_workers: 4
+
+  # Batch size for SQLite inserts
+  insert_batch_size: 10000
+
+sync:
+  # Incremental sync schedule (cron expressions)
+  # Default: every hour on the hour
+  incremental_cron: "0 * * * *"
+
+  # Full metadata refresh schedule
+  # Default: nightly at 2 AM
+  metadata_cron: "0 2 * * *"
+
+  # Enable automatic scheduled sync
+  enabled: false
+
+viewer:
+  # Local web server settings
+  host: "127.0.0.1"
+  port: 5000
+
+  # Records per page in list views
+  page_size: 100

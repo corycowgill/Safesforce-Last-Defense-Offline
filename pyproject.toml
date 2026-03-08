@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.backends._legacy:_Backend"
+
+[project]
+name = "sf-last-defense"
+version = "0.1.0"
+description = "Offline Salesforce backup and viewer for catastrophic disaster recovery"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = [
+    "simple-salesforce>=1.12",
+    "flask>=3.0",
+    "click>=8.0",
+    "apscheduler>=3.10",
+    "pyyaml>=6.0",
+    "cryptography>=41.0",
+    "requests>=2.31",
+]
+
+[project.scripts]
+sf-backup = "sf_last_defense.cli:cli"
+
+[tool.setuptools.packages.find]
+where = ["src"]

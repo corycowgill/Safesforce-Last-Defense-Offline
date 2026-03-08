@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ report.name if report else 'Not Found' }}{% endblock %}
+{% block content %}
+
+{% if not report %}
+<div class="alert alert-warning">{{ error or 'Report not found.' }}</div>
+{% else %}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">Home</a></li>
+        <li class="breadcrumb-item"><a href="/reports">Reports</a></li>
+        <li class="breadcrumb-item active">{{ report.name }}</li>
+    </ol>
+</nav>
+
+<h3>{{ report.name }}</h3>
+<p class="text-muted">{{ report.report_type }} | {{ report.folder_name }}</p>
+
+{% if error %}
+<div class="alert alert-warning">{{ error }}</div>
+{% endif %}
+
+{% if rows %}
+<div class="card">
+    <div class="card-header">
+        <strong>Results</strong>
+        <span class="badge bg-secondary">{{ rows|length }} rows</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover table-sm mb-0">
+            <thead>
+                <tr>
+                    {% for col in columns %}
+                    <th>{{ col.label }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                <tr>
+                    {% for col in columns %}
+                    <td>{{ row.get(col.field, '-') }}</td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% elif not error %}
+<div class="alert alert-info">No data available for this report.</div>
+{% endif %}
+
+{% endif %}
+{% endblock %}

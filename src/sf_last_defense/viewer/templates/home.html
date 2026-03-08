@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2>Salesforce Offline Backup</h2>
+        <p class="text-muted">Emergency offline viewer for your Salesforce data.</p>
+    </div>
+</div>
+
+{% if stats %}
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-bg-primary">
+            <div class="card-body">
+                <h5 class="card-title">{{ stats.objects }}</h5>
+                <p class="card-text">Objects Backed Up</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-bg-success">
+            <div class="card-body">
+                <h5 class="card-title">{{ "{:,}".format(stats.total_records) }}</h5>
+                <p class="card-text">Total Records</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-bg-info">
+            <div class="card-body">
+                <h5 class="card-title">{{ stats.files }}</h5>
+                <p class="card-text">Files Downloaded</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-bg-secondary">
+            <div class="card-body">
+                <h5 class="card-title">{{ stats.db_size_mb }} MB</h5>
+                <p class="card-text">Database Size</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Objects</h5>
+                <input type="text" class="form-control form-control-sm w-25" id="objectFilter"
+                       placeholder="Filter objects...">
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover table-sm mb-0" id="objectsTable">
+                    <thead>
+                        <tr>
+                            <th>Object</th>
+                            <th>API Name</th>
+                            <th class="text-end">Records</th>
+                            <th>Last Synced</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for obj in objects %}
+                        <tr>
+                            <td><a href="/objects/{{ obj.api_name }}">{{ obj.label }}</a></td>
+                            <td><code>{{ obj.api_name }}</code></td>
+                            <td class="text-end">{{ "{:,}".format(obj.record_count or 0) }}</td>
+                            <td>{{ obj.last_synced_at or '-' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-header"><h5 class="mb-0">Quick Search</h5></div>
+            <div class="card-body">
+                <form action="/search" method="GET">
+                    <div class="input-group">
+                        <input type="text" class="form-control" name="q" placeholder="Search all records...">
+                        <button class="btn btn-primary" type="submit">Search</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {% if sync_history %}
+        <div class="card">
+            <div class="card-header"><h5 class="mb-0">Recent Sync History</h5></div>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr><th>Time</th><th>Type</th><th>Status</th><th>Records</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for sync in sync_history %}
+                        <tr>
+                            <td><small>{{ sync.completed_at or sync.started_at }}</small></td>
+                            <td>{{ sync.sync_type }}</td>
+                            <td>
+                                {% if sync.status == 'success' %}
+                                <span class="badge bg-success">OK</span>
+                                {% else %}
+                                <span class="badge bg-warning">{{ sync.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ "{:,}".format(sync.records_synced or 0) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+document.getElementById('objectFilter').addEventListener('input', function() {
+    const filter = this.value.toLowerCase();
+    document.querySelectorAll('#objectsTable tbody tr').forEach(function(row) {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(filter) ? '' : 'none';
+    });
+});
+</script>
+{% endblock %}

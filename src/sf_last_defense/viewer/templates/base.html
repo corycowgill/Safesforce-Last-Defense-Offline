@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SF Last Defense{% endblock %} - Offline Viewer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg bg-primary" data-bs-theme="dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <strong>SF Last Defense</strong>
+                <small class="text-light opacity-75">Offline</small>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            Objects
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-scroll">
+                            {% for obj in nav_objects[:30] %}
+                            <li><a class="dropdown-item" href="/objects/{{ obj.api_name }}">
+                                {{ obj.label }} <small class="text-muted">({{ obj.record_count }})</small>
+                            </a></li>
+                            {% endfor %}
+                            {% if nav_objects|length > 30 %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/">View all {{ nav_objects|length }} objects...</a></li>
+                            {% endif %}
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/reports">Reports</a>
+                    </li>
+                </ul>
+                <form class="d-flex" action="/search" method="GET">
+                    <input class="form-control me-2" type="search" name="q"
+                           placeholder="Search all records..." value="{{ request.args.get('q', '') }}">
+                    <button class="btn btn-outline-light" type="submit">Search</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-3">
+        {% block content %}{% endblock %}
+    </div>
+
+    {% if db_stats %}
+    <footer class="container-fluid mt-4 py-3 border-top text-muted small">
+        <div class="d-flex justify-content-between">
+            <span>
+                {{ db_stats.objects }} objects | {{ "{:,}".format(db_stats.total_records) }} records |
+                {{ db_stats.files }} files | DB: {{ db_stats.db_size_mb }} MB
+            </span>
+            <span>
+                {% if db_stats.last_sync %}
+                    Last sync: {{ db_stats.last_sync }}
+                {% else %}
+                    No sync recorded
+                {% endif %}
+            </span>
+        </div>
+    </footer>
+    {% endif %}
+
+    <script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+</body>
+</html>
